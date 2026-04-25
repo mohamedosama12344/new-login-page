@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1612;
+    --ink-muted: #6b6460;
+    --cream: #faf8f5;
+    --warm: #f0ebe3;
+    --accent: #c8622a;
+    --accent-dark: #a84e1e;
+    --border: #e2ddd8;
+    --error: #c0392b;
+    --success: #2d7a4f;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -30%;
+    right: -20%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(200,98,42,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -20%;
+    left: -15%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(200,98,42,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 52px 48px 44px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 2px 40px rgba(26,22,18,0.06), 0 1px 4px rgba(26,22,18,0.04);
+    position: relative;
+    animation: slideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Accent top bar */
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #e8a07a);
+    border-radius: 4px 4px 0 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-logo svg { width: 18px; height: 18px; fill: #fff; }
+
+  .brand-name {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+
+  /* Form */
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  input {
+    width: 100%;
+    padding: 11px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder { color: #b8b3ae; }
+
+  input:focus {
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(200,98,42,0.1);
+  }
+
+  input.error {
+    border-color: var(--error);
+    background: #fff8f8;
+  }
+  input.error:focus {
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.1);
+  }
+
+  /* Password toggle */
+  .toggle-pw {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--ink-muted);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    transition: color 0.15s;
+  }
+  .toggle-pw:hover { color: var(--ink); }
+  .toggle-pw svg { width: 18px; height: 18px; }
+
+  .field-error {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--error);
+    margin-top: 6px;
+    min-height: 18px;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .field-error.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .field-error svg { width: 12px; height: 12px; flex-shrink: 0; fill: var(--error); }
+
+  /* Remember / Forgot row */
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .remember input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .remember span {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .forgot {
+    font-size: 13px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .forgot:hover { color: var(--accent-dark); text-decoration: underline; }
+
+  /* Global error banner */
+  .global-error {
+    background: #fdf2f2;
+    border: 1px solid #f5c6c6;
+    border-radius: 4px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    color: var(--error);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: opacity 0.25s, height 0.25s;
+  }
+  .global-error.visible {
+    opacity: 1;
+    height: auto;
+    overflow: visible;
+  }
+  .global-error svg { width: 16px; height: 16px; fill: var(--error); flex-shrink: 0; margin-top: 1px; }
+
+  /* Submit button */
+  .btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.2px;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--accent-dark);
+    box-shadow: 0 4px 16px rgba(200,98,42,0.3);
+  }
+  .btn:active:not(:disabled) { transform: scale(0.99); }
+  .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  /* Loading spinner inside button */
+  .spinner {
+    display: none;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn.loading .btn-text { display: none; }
+  .btn.loading .spinner { display: block; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: var(--border);
+    font-size: 12px;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .divider span { color: var(--ink-muted); white-space: nowrap; }
+
+  .signup-link {
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+  }
+  .signup-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .signup-link a:hover { text-decoration: underline; }
+
+  /* Forgot password modal overlay */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,22,18,0.4);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: #fff;
+    border-radius: 4px;
+    padding: 40px 36px 32px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(26,22,18,0.15);
+    transform: scale(0.96) translateY(8px);
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .modal p {
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 14px;
+    background: none; border: none;
+    cursor: pointer;
+    color: var(--ink-muted);
+    padding: 6px;
+    border-radius: 4px;
+    display: flex;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--warm); }
+  .modal-close svg { width: 18px; height: 18px; }
+
+  .modal-success {
+    text-align: center;
+    padding: 10px 0;
+  }
+  .modal-success svg { width: 44px; height: 44px; color: var(--success); margin-bottom: 12px; }
+  .modal-success h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .modal-success p { margin-bottom: 0; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 480px) {
+    .card { padding: 40px 28px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <span class="brand-name">Meridian</span>
+  </div>
+
+  <h1>Welcome <em>back</em></h1>
+  <p class="subtitle">Sign in to continue to your account.</p>
+
+  <div class="global-error" id="globalError">
+    <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z"/></svg>
+    <span id="globalErrorText">Invalid email or password. Please try again.</span>
+  </div>
+
+  <form id="loginForm" novalidate>
+    <div class="field">
+      <label for="email">Email address</label>
+      <div class="input-wrap">
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="field-error" id="emailError">
+        <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z"/></svg>
+        <span id="emailErrorText"></span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:44px">
+        <button type="button" class="toggle-pw" id="togglePw" aria-label="Toggle password visibility">
+          <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="field-error" id="passwordError">
+        <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z"/></svg>
+        <span id="passwordErrorText"></span>
+      </div>
+    </div>
+
+    <div class="row">
+      <label class="remember">
+        <input type="checkbox" id="remember">
+        <span>Remember me</span>
+      </label>
+      <a href="#" class="forgot" id="forgotLink">Forgot password?</a>
+    </div>
+
+    <button type="submit" class="btn" id="loginBtn">
+      <span class="btn-text">Sign In</span>
+      <div class="spinner"></div>
+    </button>
+  </form>
+
+  <div class="divider"><span>Don't have an account?</span></div>
+  <div class="signup-link"><a href="#">Create one — it's free</a></div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+
+    <div id="forgotForm">
+      <h2>Reset password</h2>
+      <p>Enter your email and we'll send you a link to get back into your account.</p>
+
+      <div class="field">
+        <label for="resetEmail">Email address</label>
+        <input type="email" id="resetEmail" placeholder="you@example.com">
+        <div class="field-error" id="resetEmailError">
+          <svg viewBox="0 0 24 24"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10-4.477 10-10 10zm-1-7v2h2v-2h-2zm0-8v6h2V7h-2z"/></svg>
+          <span id="resetEmailErrorText"></span>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="resetBtn" style="margin-top:8px">
+        <span class="btn-text">Send Reset Link</span>
+        <div class="spinner"></div>
+      </button>
+    </div>
+
+    <div id="forgotSuccess" class="modal-success hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      <h3>Check your inbox</h3>
+      <p>We've sent a password reset link to your email address. It may take a minute to arrive.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Helpers ---
+  const $ = id => document.getElementById(id);
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function setError(inputEl, errorEl, errorTextEl, msg) {
+    inputEl.classList.add('error');
+    errorTextEl.textContent = msg;
+    errorEl.classList.add('visible');
+  }
+  function clearError(inputEl, errorEl) {
+    inputEl.classList.remove('error');
+    errorEl.classList.remove('visible');
+  }
+
+  // --- Login Form ---
+  const form = $('loginForm');
+  const emailInput = $('email');
+  const passwordInput = $('password');
+  const loginBtn = $('loginBtn');
+  const globalError = $('globalError');
+
+  // Clear field errors on input
+  emailInput.addEventListener('input', () => clearError(emailInput, $('emailError')));
+  passwordInput.addEventListener('input', () => clearError(passwordInput, $('passwordError')));
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    globalError.classList.remove('visible');
+
+    let valid = true;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email) {
+      setError(emailInput, $('emailError'), $('emailErrorText'), 'Email is required.');
+      valid = false;
+    } else if (!emailRe.test(email)) {
+      setError(emailInput, $('emailError'), $('emailErrorText'), 'Enter a valid email address.');
+      valid = false;
+    }
+
+    if (!password) {
+      setError(passwordInput, $('passwordError'), $('passwordErrorText'), 'Password is required.');
+      valid = false;
+    } else if (password.length < 6) {
+      setError(passwordInput, $('passwordError'), $('passwordErrorText'), 'Password must be at least 6 characters.');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    // Simulate API call
+    loginBtn.classList.add('loading');
+    loginBtn.disabled = true;
+
+    await new Promise(r => setTimeout(r, 1600));
+
+    loginBtn.classList.remove('loading');
+    loginBtn.disabled = false;
+
+    // Demo: show error for wrong credentials (any input)
+    globalError.classList.add('visible');
+    emailInput.classList.add('error');
+    passwordInput.classList.add('error');
+  });
+
+  // --- Password Toggle ---
+  const togglePw = $('togglePw');
+  const eyeIcon = $('eyeIcon');
+  togglePw.addEventListener('click', () => {
+    const isPassword = passwordInput.type === 'password';
+    passwordInput.type = isPassword ? 'text' : 'password';
+    eyeIcon.innerHTML = isPassword
+      ? <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>
+      : <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>;
+  });
+
+  // --- Forgot Password Modal ---
+  const overlay = $('modalOverlay');
+  const forgotLink = $('forgotLink');
+  const modalClose = $('modalClose');
+  const resetEmailInput = $('resetEmail');
+  const resetBtn = $('resetBtn');
+
+  forgotLink.addEventListener('click', e => {
+    e.preventDefault();
+    overlay.classList.add('open');
+    $('forgotForm').classList.remove('hidden');
+    $('forgotSuccess').classList.add('hidden');
+    resetEmailInput.value = emailInput.value; // pre-fill
+    clearError(resetEmailInput, $('resetEmailError'));
+  });
+
+  modalClose.addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+  resetEmailInput.addEventListener('input', () => clearError(resetEmailInput, $('resetEmailError')));
+
+  resetBtn.addEventListener('click', async () => {
+    const email = resetEmailInput.value.trim();
+    clearError(resetEmailInput, $('resetEmailError'));
+
+    if (!email) {
+      setError(resetEmailInput, $('resetEmailError'), $('resetEmailErrorText'), 'Email is required.');
+      return;
+    }
+    if (!emailRe.test(email)) {
+      setError(resetEmailInput, $('resetEmailError'), $('resetEmailErrorText'), 'Enter a valid email address.');
+      return;
+    }
+
+    resetBtn.classList.add('loading');
+    resetBtn.disabled = true;
+    await new Promise(r => setTimeout(r, 1400));
+    resetBtn.classList.remove('loading');
+    resetBtn.disabled = false;
+
+    $('forgotForm').classList.add('hidden');
+    $('forgotSuccess').classList.remove('hidden');
+  });
+</script>
+</body>
+</html>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
